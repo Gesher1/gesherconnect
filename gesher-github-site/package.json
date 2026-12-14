@@ -1,0 +1,8 @@
+{
+  "name": "gesher-connect",
+  "version": "1.0.0",
+  "description": "Gesher Directory backed by GitHub & Netlify Functions",
+  "scripts": {
+    "build": "echo 'Static site ready'"
+  }
+}
