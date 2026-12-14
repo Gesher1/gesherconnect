@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gesher – מאגר של נשות עסקים חרדיות בעברית בחו״ל</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- ספריות Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --navy: #0c2744;
+      --navy-dark: #081b30;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --pill-bg: #f1f5f9;
+      --red: #dc2626;
+      --amber: #d97706;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Heebo', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* באנר הודעות עליון */
+    .announcement-bar {
+      background: #fef3c7;
+      color: #92400e;
+      text-align: center;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      border-bottom: 1px solid #fde68a;
+      display: none;
+    }
+    .announcement-bar.visible { display: block; }
+
+    /* סרגל עליון */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--navy-dark); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+      text-decoration: none;
+    }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .badge-count {
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+
+    .nav-link { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
+
+    .brand { display: flex; align-items: center; gap: 10px; text-align: right; }
+    .brand-title { font-weight: 800; font-size: 18px; color: var(--navy); line-height: 1.1; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .brand-badge {
+      width: 40px; height: 40px; border: 1.5px solid var(--navy);
+      border-radius: 8px; display: grid; place-items: center;
+      font-weight: 800; color: var(--navy); font-size: 13px;
+      overflow: hidden; background: #fff;
+    }
+    .brand-badge img { width: 100%; height: 100%; object-fit: contain; }
+
+    /* באנר כחול ראשי */
+    .hero {
+      background: linear-gradient(135deg, #0b2440 0%, #07192e 100%);
+      color: #ffffff;
+      padding: 56px 24px 64px;
+      text-align: center;
+    }
+    .hero-inner { max-width: 820px; margin: 0 auto; }
+    .hero-kicker { font-size: 12px; letter-spacing: 2px; color: #93c5fd; margin-bottom: 12px; font-weight: 700; }
+    .hero h1 { font-size: clamp(28px, 4.5vw, 44px); font-weight: 800; line-height: 1.2; margin-bottom: 16px; }
+    .hero p { color: #cbd5e1; font-size: 15px; max-width: 680px; margin: 0 auto 28px; }
+
+    .search-box {
+      background: #ffffff; border-radius: 12px; padding: 8px 16px;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      max-width: 680px; margin: 0 auto 12px;
+    }
+    .search-box input {
+      flex: 1; border: none; outline: none; font-family: inherit;
+      font-size: 15px; color: var(--text); text-align: right; padding: 8px 4px;
+    }
+    .hero-stats { font-size: 12px; color: #94a3b8; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 24px 60px; }
+
+    /* אזור הרשמה נפרד + מסר דחיפות */
+    .section-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      margin-bottom: 36px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .reg-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      color: var(--navy);
+    }
+    .reg-banner h2 { font-size: 21px; font-weight: 800; margin-bottom: 6px; }
+    .reg-banner p { font-size: 14px; color: #1e3a8a; }
+
+    .urgency-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .urgency-text { font-size: 14px; font-weight: 700; color: #78350f; }
+    .urgency-pill {
+      background: var(--amber);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .reg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .full-width { grid-column: 1 / -1; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 8px; font-family: inherit; font-size: 14px;
+      background: #fff;
+    }
+    .form-group textarea { min-height: 85px; resize: vertical; }
+
+    /* לוח מודעות / בקשות קהילה */
+    .board-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
+    }
+    .board-header h2 { font-size: 22px; font-weight: 800; color: var(--navy); }
+    .board-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px; margin-bottom: 20px;
+    }
+    .notice-card {
+      background: #f8fafc; border: 1px solid var(--border);
+      border-right: 4px solid var(--navy); border-radius: 12px;
+      padding: 16px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .notice-title { font-weight: 700; color: var(--navy); font-size: 16px; }
+    .notice-body { font-size: 14px; color: #334155; }
+    .notice-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* אזור הסינון והתוצאות */
+    .filters-bar {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 16px; margin-bottom: 24px;
+    }
+    .country-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid var(--border); background: #ffffff; color: var(--text);
+      padding: 8px 16px; border-radius: 999px; font-family: inherit;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .pill.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .filter-right { display: flex; align-items: center; gap: 12px; }
+    .filter-right select {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: #ffffff; font-family: inherit; font-size: 14px; min-width: 180px;
+    }
+    .results-count { font-size: 14px; color: var(--muted); }
+
+    /* אזור הכרטיסים + מצב טשטוש */
+    .grid-wrapper { position: relative; border-radius: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .grid.blurred .card {
+      filter: blur(6px);
+      user-select: none;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+    .blur-overlay {
+      display: none; position: absolute; inset: 0;
+      background: rgba(248, 250, 252, 0.55); backdrop-filter: blur(2px);
+      border-radius: 16px; align-items: center; justify-content: center;
+      padding: 20px; z-index: 10;
+    }
+    .grid-wrapper.is-blurred .blur-overlay { display: flex; }
+    .blur-card {
+      background: #ffffff; border: 1px solid var(--border);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+      border-radius: 16px; padding: 28px; max-width: 520px; text-align: center;
+    }
+    .blur-card h3 { font-size: 20px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+    .blur-card p { font-size: 14px; color: #334155; margin-bottom: 18px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .card-brand { display: flex; align-items: center; gap: 10px; }
+    .card-logo {
+      width: 44px; height: 44px; border-radius: 10px;
+      border: 1px solid var(--border); object-fit: cover; background: #f8fafc;
+      flex-shrink: 0;
+    }
+    .card-title { font-size: 18px; font-weight: 700; color: var(--navy); }
+    .tag {
+      background: var(--pill-bg); color: var(--navy); font-size: 12px;
+      font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .card-meta { font-size: 13px; color: var(--muted); }
+    .card-desc { font-size: 14px; color: #334155; }
+    .card-link { display: inline-block; font-size: 13px; font-weight: 700; color: var(--navy); text-decoration: none; }
+    .card-link:hover { text-decoration: underline; }
+    .card-contact {
+      font-size: 13px; color: var(--navy); font-weight: 500;
+      margin-top: auto; padding-top: 8px; border-top: 1px solid #f1f5f9;
+    }
+
+    /* מודאל (כניסת סיסמה + פאנל ניהול) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #ffffff; border-radius: 16px; width: 100%; max-width: 840px;
+      padding: 28px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal.narrow { max-width: 420px; }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .modal-header h2 { font-size: 20px; color: var(--navy); }
+    .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--muted); }
+
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn {
+      background: none; border: none; padding: 10px 12px; font-family: inherit;
+      font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active { color: var(--navy); border-bottom-color: var(--navy); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .admin-item {
+      border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      margin-bottom: 12px; display: flex; justify-content: space-between;
+      align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-sm {
+      padding: 6px 12px; border-radius: 6px; border: none;
+      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-approve { background: #dcfce7; color: #166534; }
+    .btn-edit { background: #e0f2fe; color: #075985; }
+    .btn-delete { background: #fee2e2; color: #991b1b; }
+
+    .status-msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 14px; display: none; }
+    .status-msg.success { display: block; background: #dcfce7; color: #166534; }
+    .status-msg.error { display: block; background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+
+  <!-- באנר הודעות דינמי -->
+  <div class="announcement-bar" id="announcementBar"></div>
+
+  <header>
+    <div class="header-actions">
+      <a class="btn-primary" href="#register-section" style="text-decoration:none; display:inline-flex; align-items:center;">+ להרשמה בחינם</a>
+      <button class="btn-outline" id="openAdminBtn" type="button">
+        ⚙ פאנל ניהול <span class="badge-count" id="pendingBadge" style="display:none;">0</span>
+      </button>
+      <a class="nav-link" href="#notices-section">לוח מודעות</a>
+      <a class="nav-link" href="#index">האינדקס</a>
+    </div>
+
+    <div class="brand">
+      <div>
+        <div class="brand-title">Gesher</div>
+        <div class="brand-sub">גשר · אינדקס עולמי</div>
+      </div>
+      <div class="brand-badge" id="siteLogoBox">גשר</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-kicker">GESHER · גשר</div>
+      <h1>מאגר של נשות עסקים חרדיות בעברית בחו״ל</h1>
+      <p>
+        כשמחפשים שירות טוב בחו״ל, לפעמים כל מה שצריך זה שיחה פשוטה בעברית ותחושה של היכרות קרובה.
+      </p>
+
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="חיפוש לפי שם עסק, תחום, עיר, מדינה או תיאור..." />
+      </div>
+      <div class="hero-stats" id="statsText">מדינות · עסקים באינדקס</div>
+    </div>
+  </section>
+
+  <main class="container" id="index">
+
+    <!-- אזור הרשמה נפרד + מסר דחיפות -->
+    <section class="section-box" id="register-section">
+      <div class="reg-banner">
+        <h2>לתושבות הארץ:</h2>
+        <p>מעוניינות לעשות עסקים עם חו״ל, להגיע ללקוחות חדשים, לפתוח סניפים, להפיץ מוצר, להעביר סדנאות או הרצאות או לראיין נשים מחו״ל? זה המקום בשבילכן. העסק שלכן אמנם לא נרשם לפרסום במאגר, אבל כאן תוכלו למצוא חיבורים ואפשרויות חדשות לצמיחה.</p>
+      </div>
+
+      <div class="urgency-box">
+        <div class="urgency-text">
+כל נותנת שירות מוסיפה ערך למפה.המאגר פתוח לחיפוש ולהוספת פרטים. אם את תושבת חו״ל עם עסק או שירות — הוסיפי את עצמך כדי שיוכלו לאתר ולהמליץ עלייך, ואם את מכירה כזו — העבירי לה את הקישור.        </div>
+        <span class="urgency-pill">הטבת השקה: חינם כעת</span>
+      </div>
+
+      <form id="businessForm">
+        <div class="reg-grid">
+          <div class="form-group">
+            <label for="businessName">שם העסק *</label>
+            <input id="businessName" type="text" name="business_name" required />
+          </div>
+
+          <div class="form-group">
+            <label for="ownerName">שם מלא *</label>
+            <input id="ownerName" type="text" name="owner_name" required />
+          </div>
+
+          <div class="form-group">
+            <label for="email">אימייל ליצירת קשר *</label>
+            <input id="email" type="email" name="email" required />
+          </div>
+
+          <div class="form-group">
+            <label for="phone">טלפון / וואטסאפ</label>
+            <input id="phone" type="tel" name="phone" />
+          </div>
+
+          <div class="form-group">
+            <label for="country">מדינה *</label>
+            <select id="country" name="country" required>
+              <option value="ארצות הברית">ארצות הברית</option>
+              <option value="ישראל">ישראל</option>
+              <option value="בריטניה">בריטניה</option>
+              <option value="קנדה">קנדה</option>
+              <option value="צרפת">צרפת</option>
+              <option value="אחר">אחר</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="city">עיר *</label>
+            <input id="city" type="text" name="city" required />
+          </div>
+
+          <div class="form-group">
+            <label for="category">תחום / קטגוריה *</label>
+            <select id="category" name="category" required></select>
+          </div>
+
+          <div class="form-group">
+            <label for="website">אתר אינטרנט של העסק (אופציונלי)</label>
+            <input id="website" type="url" name="website" placeholder="https://example.com" />
+          </div>
+
+          <div class="form-group">
+            <label for="logoInput">לוגו העסק (אופציונלי)</label>
+            <input id="logoInput" type="file" accept="image/*" />
+          </div>
+
+          <div class="form-group full-width">
+            <label for="description">תיאור העסק והשירותים *</label>
+            <textarea id="description" name="description" required></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">הצטרפות עכשיו בחינם וקבלת עדכון בפתיחה</button>
+        <div class="status-msg" id="statusMsg"></div>
+      </form>
+    </section>
+
+    <!-- לוח מודעות ובקשות מהקהילה -->
+    <section class="section-box" id="notices-section">
+      <div class="board-header">
+        <div>
+          <h2>📌 לוח מודעות ובקשות מהקהילה</h2>
+          <p style="font-size:14px; color:var(--muted);">מחפשת דירה בברוקלין? המלצה על רופא בלונדון? שיתוף פעולה? פרסמי כאן</p>
+        </div>
+        <button class="btn-outline" type="button" id="toggleNoticeFormBtn">+ פרסום מודעה חדשה</button>
+      </div>
+
+      <form id="noticeForm" style="display:none; background:#f8fafc; padding:18px; border-radius:12px; border:1px solid var(--border); margin-bottom:20px;">
+        <div class="reg-grid">
+          <div class="form-group">
+            <label>כותרת המודעה *</label>
+            <input type="text" id="noticeTitle" placeholder="לדוגמה: מחפשת דירת אירוח לשבת בברוקלין" required />
+          </div>
+          <div class="form-group">
+            <label>שם ופרטי יצירת קשר *</label>
+            <input type="text" id="noticeContact" placeholder="לדוגמה: חני · 050-0000000 או מייל" required />
+          </div>
+          <div class="form-group full-width">
+            <label>תוכן ההודעה *</label>
+            <textarea id="noticeBody" placeholder="פרטי הבקשה, תאריכים רלוונטיים וכו'..." required></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary">שליחת מודעה לאישור</button>
+        <div class="status-msg" id="noticeStatusMsg"></div>
+      </form>
+
+      <div class="board-grid" id="noticesGrid"></div>
+    </section>
+
+    <!-- סינון ורשימת עסקים -->
+    <div class="filters-bar">
+      <div class="country-pills" id="countryPills"></div>
+
+      <div class="filter-right">
+        <span class="results-count" id="resultsCount">0 תוצאות</span>
+        <select id="categorySelect"></select>
+        <span>סינון ☰</span>
+      </div>
+    </div>
+
+    <div class="grid-wrapper" id="gridWrapper">
+      <div class="blur-overlay" id="blurOverlay">
+        <div class="blur-card">
+          <h3>יש לך עסק או שירות בחו״ל?</h3>
+          <p>
+            המאגר נמצא בתחילת הדרך ומחכה לנותנות שירות שירצו להיות בו כדי שיוכלו למצוא ולהמליץ עליהן. הגלישה והרישום פתוחים ללא עלות.
+          </p>
+          <a href="#register-section" class="btn-primary" style="text-decoration:none; display:inline-block;">
+            אני רוצה להיכנס בחינם עכשיו
+          </a>
+        </div>
+      </div>
+
+      <div class="grid" id="businessesGrid"></div>
+    </div>
+  </main>
+
+  <!-- מודאל 1: כניסה עם סיסמה -->
+  <div class="modal-backdrop" id="authBackdrop">
+    <div class="modal narrow">
+      <div class="modal-header">
+        <h2>🔐 כניסה לפאנל ניהול</h2>
+        <button class="close-btn" id="closeAuthBtn">&times;</button>
+      </div>
+
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label for="adminPasswordInput">סיסמת מנהלת *</label>
+          <input type="password" id="adminPasswordInput" placeholder="הזיני סיסמה..." required />
+        </div>
+        <button class="btn-primary" type="submit" style="width:100%;">כניסה</button>
+      </form>
+
+      <div class="status-msg" id="authStatusMsg"></div>
+    </div>
+  </div>
+
+  <!-- מודאל 2: פאנל ניהול -->
+  <div class="modal-backdrop" id="adminBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙ פאנל ניהול – Gesher</h2>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-outline" id="logoutAdminBtn" type="button" style="font-size:12px; padding:5px 10px;">התנתק</button>
+          <button class="close-btn" id="closeAdminBtn">&times;</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-add-direct">+ הוספת עסק ידנית</button>
+        <button class="tab-btn" data-tab="tab-pending">עסקים ממתינים (<span id="tabPendingCount">0</span>)</button>
+        <button class="tab-btn" data-tab="tab-active">עסקים פעילים (<span id="tabActiveCount">0</span>)</button>
+        <button class="tab-btn" data-tab="tab-notices">לוח מודעות (<span id="tabNoticesCount">0</span>)</button>
+        <button class="tab-btn" data-tab="tab-categories">עריכת קטגוריות</button>
+        <button class="tab-btn" data-tab="tab-branding">לוגו והגדרות אתר</button>
+        <button class="tab-btn" data-tab="tab-export">גיבוי</button>
+      </div>
+
+      <!-- 0. הוספת עסק ישירה על ידי המנהלת -->
+      <div class="tab-panel active" id="tab-add-direct">
+        <form id="directBusinessForm">
+          <div class="reg-grid">
+            <div class="form-group">
+              <label>שם העסק *</label>
+              <input type="text" id="dirName" required />
+            </div>
+            <div class="form-group">
+              <label>שם בעלת העסק *</label>
+              <input type="text" id="dirOwner" required />
+            </div>
+            <div class="form-group">
+              <label>אימייל</label>
+              <input type="email" id="dirEmail" />
+            </div>
+            <div class="form-group">
+              <label>טלפון / וואטסאפ</label>
+              <input type="tel" id="dirPhone" />
+            </div>
+            <div class="form-group">
+              <label>מדינה *</label>
+              <input type="text" id="dirCountry" placeholder="לדוג': ארצות הברית, ישראל..." required />
+            </div>
+            <div class="form-group">
+              <label>עיר *</label>
+              <input type="text" id="dirCity" placeholder="לדוג': ברוקלין, ירושלים..." required />
+            </div>
+            <div class="form-group">
+              <label>קטגוריה *</label>
+              <select id="dirCategory" required></select>
+            </div>
+            <div class="form-group">
+              <label>אתר אינטרנט</label>
+              <input type="url" id="dirWebsite" placeholder="https://example.com" />
+            </div>
+            <div class="form-group">
+              <label>לוגו העסק</label>
+              <input type="file" id="dirLogo" accept="image/*" />
+            </div>
+            <div class="form-group full-width">
+              <label>תיאור העסק *</label>
+              <textarea id="dirDescription" required></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">הוסף עסק מיד לאינדקס</button>
+          <div class="status-msg" id="dirStatusMsg"></div>
+        </form>
+      </div>
+
+      <!-- 1. עסקים ממתינים -->
+      <div class="tab-panel" id="tab-pending">
+        <div id="pendingList"></div>
+      </div>
+
+      <!-- 2. עסקים פעילים -->
+      <div class="tab-panel" id="tab-active">
+        <div id="activeAdminList"></div>
+      </div>
+
+      <!-- 3. ניהול לוח מודעות -->
+      <div class="tab-panel" id="tab-notices">
+        <h4 style="margin-bottom:10px; color:var(--navy);">הוספת מודעה ישירות ללוח:</h4>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <input type="text" id="adminNoticeTitle" placeholder="כותרת (לדוג': מחפשת דירה בברוקלין)" style="padding:8px; border:1px solid var(--border); border-radius:8px; font-family:inherit;" />
+          <input type="text" id="adminNoticeContact" placeholder="פרטי קשר" style="padding:8px; border:1px solid var(--border); border-radius:8px; font-family:inherit;" />
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:18px;">
+          <input type="text" id="adminNoticeBody" placeholder="תוכן המודעה..." style="flex:1; padding:8px; border:1px solid var(--border); border-radius:8px; font-family:inherit;" />
+          <button class="btn-primary" id="adminAddNoticeBtn" type="button">פרסם מודעה</button>
+        </div>
+        <div id="adminNoticesList"></div>
+      </div>
+
+      <!-- 4. עריכת קטגוריות -->
+      <div class="tab-panel" id="tab-categories">
+        <div style="display:flex; gap:8px; margin-bottom:16px;">
+          <input type="text" id="newCategoryInput" placeholder="שם קטגוריה חדשה..." style="flex:1; padding:10px; border:1px solid var(--border); border-radius:8px; font-family:inherit;" />
+          <button class="btn-primary" id="addCategoryBtn" type="button">הוסף קטגוריה</button>
+        </div>
+        <div id="categoriesManageList"></div>
+      </div>
+
+      <!-- 5. לוגו והגדרות -->
+      <div class="tab-panel" id="tab-branding">
+        <div class="form-group">
+          <label>העלאת לוגו ראשי לאתר (מופיע בראש העמוד):</label>
+          <input type="file" id="siteLogoUpload" accept="image/*" />
+          <button class="btn-outline" id="removeSiteLogoBtn" type="button" style="margin-top:8px;">הסר לוגו והחזר לטקסט "גשר"</button>
+        </div>
+
+        <div class="form-group" style="margin-top:16px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="blurToggleInput" style="width:auto;" />
+            <span>מצב השקה: לטשטש את כרטיסי המאגר ולהציג הודעת פתיחה ודחיפות</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label>טקסט הודעה בראש האתר (השאר ריק כדי להסתיר):</label>
+          <input type="text" id="announcementInput" placeholder="לדוגמה: ההרשמה עכשיו בחינם – בהמשך תהיה בתשלום!" />
+        </div>
+        <button class="btn-primary" id="saveAnnouncementBtn" type="button">שמור הגדרות</button>
+      </div>
+
+      <!-- 6. גיבוי -->
+      <div class="tab-panel" id="tab-export">
+        <textarea id="exportBox" readonly style="width:100%; height:150px; padding:10px; border:1px solid var(--border); border-radius:8px; font-family:monospace; font-size:12px; direction:ltr;"></textarea>
+        <button class="btn-outline" id="copyExportBtn" type="button" style="margin-top:8px;">העתק נתונים</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // שני את הסיסמה הזו לסיסמה האישית שלך
+    const ADMIN_PASSWORD = "BHHT1071.11219";
+
+    // הגדרות Firebase של פרויקט gesher1-cc
+    const firebaseConfig = {
+      apiKey: "AIzaSyAbi7O_EkkVFWNSJGZ5GoW18aTOJ2es4m8",
+      authDomain: "gesher1-cc.firebaseapp.com",
+      projectId: "gesher1-cc",
+      storageBucket: "gesher1-cc.firebasestorage.app",
+      messagingSenderId: "489305625505",
+      appId: "1:489305625505:web:caf3f053fa2320cc8731e0",
+      measurementId: "G-RV44621RKD"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const docRef = db.collection("gesher").doc("main");
+
+    const defaultData = {
+      siteLogo: "",
+      blurEnabled: true,
+      businesses: [
+        {
+          id: 1,
+          name: "ליווי רילוקיישן למשפחות",
+          owner: "רחל כהן",
+          email: "rachel@example.com",
+          phone: "+1-718-555-0192",
+          website: "https://example.com",
+          logo: "",
+          country: "ארצות הברית",
+          city: "ברוקלין, ניו יורק",
+          category: "רילוקיישן ונדל״ן",
+          description: "סיוע במציאת דיור, בתי ספר, קהילה ושירותים בעברית למשפחות העוברות לארה״ב."
+        },
+        {
+          id: 2,
+          name: "ייעוץ עסקי ויזמות נשים",
+          owner: "מיכל לוי",
+          email: "michal@example.com",
+          phone: "+972-50-000-0000",
+          website: "https://example.com",
+          logo: "",
+          country: "ישראל",
+          city: "ירושלים",
+          category: "ייעוץ וליווי",
+          description: "ליווי אסטרטגי לעסקים, פיתוח שווקים בינלאומיים ובניית מותג."
+        },
+        {
+          id: 3,
+          name: "שירותי מדיה ותקשורת",
+          owner: "שרה גולד",
+          email: "sara@example.com",
+          phone: "+44-20-0000-0000",
+          website: "https://example.com",
+          logo: "",
+          country: "בריטניה",
+          city: "לונדון",
+          category: "שיווק ומדיה",
+          description: "חיבור לתקשורת, הפקת תוכן וייצוג דוברות ומרואיינות לקהל הבינלאומי."
+        }
+      ],
+      pending: [],
+      notices: [
+        {
+          id: 101,
+          title: "מחפשת דירה בברוקלין לשבועיים",
+          body: "שלום לכולן, מגיעה עם המשפחה בחודש הבא לברוקלין ומחפשת דירת 3 חדרים מרוהטת באזור בורו פארק / פלטבוש.",
+          contact: "אסתי · 052-7600000",
+          approved: true
+        }
+      ],
+      categories: ["ייעוץ וליווי", "רילוקיישן ונדל״ן", "שיווק ומדיה", "בריאות ורווחה"],
+      announcement: ""
+    };
+
+    let state = structuredClone(defaultData);
+    let isAdminAuthenticated = sessionStorage.getItem("gesher_admin_auth") === "true";
+
+    async function saveState() {
+      renderAll();
+      try {
+        await docRef.set(state);
+      } catch (err) {
+        console.error("שגיאה בשמירה לענן:", err);
+      }
+    }
+
+    // האזנה בזמן אמת לכל שינוי במסד הנתונים ב-Firestore
+    docRef.onSnapshot((snap) => {
+      if (snap.exists) {
+        state = { ...defaultData, ...snap.data() };
+        renderAll();
+      } else {
+        docRef.set(defaultData).catch((err) => console.error("שגיאה ביצירת מסמך ראשוני:", err));
+      }
+    }, (err) => {
+      console.error("שגיאת קריאה מ-Firestore:", err);
+      renderAll();
+    });
+
+    function resizeImageToDataUrl(file, maxSize = 120) {
+      return new Promise((resolve) => {
+        if (!file) return resolve("");
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+            else if (h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.7));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function normalizeUrl(url) {
+      if (!url) return "";
+      const trimmed = url.trim();
+      if (!trimmed) return "";
+      return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    }
+
+    let selectedCountry = "all";
+    let selectedCategory = "all";
+    let searchQuery = "";
+
+    function renderAll() {
+      const siteLogoBox = document.getElementById("siteLogoBox");
+      siteLogoBox.innerHTML = state.siteLogo ? `<img src="${state.siteLogo}" alt="Gesher Logo" />` : "גשר";
+
+      const bar = document.getElementById("announcementBar");
+      if (state.announcement && state.announcement.trim() !== "") {
+        bar.textContent = state.announcement;
+        bar.classList.add("visible");
+      } else {
+        bar.classList.remove("visible");
+      }
+
+      const catSelect = document.getElementById("categorySelect");
+      const formCatSelect = document.getElementById("category");
+      const dirCatSelect = document.getElementById("dirCategory");
+
+      catSelect.innerHTML = `<option value="all">כל הקטגוריות</option>` +
+        state.categories.map(c => `<option value="${c}">${c}</option>`).join("");
+      catSelect.value = selectedCategory;
+
+      const catOptionsHTML = state.categories.map(c => `<option value="${c}">${c}</option>`).join("");
+      const currentFormCat = formCatSelect.value;
+      formCatSelect.innerHTML = catOptionsHTML;
+      if (currentFormCat && state.categories.includes(currentFormCat)) formCatSelect.value = currentFormCat;
+
+      const currentDirCat = dirCatSelect.value;
+      dirCatSelect.innerHTML = catOptionsHTML;
+      if (currentDirCat && state.categories.includes(currentDirCat)) dirCatSelect.value = currentDirCat;
+
+      const countryCounts = {};
+      state.businesses.forEach(b => {
+        countryCounts[b.country] = (countryCounts[b.country] || 0) + 1;
+      });
+      const pillsContainer = document.getElementById("countryPills");
+      let pillsHTML = `<button class="pill ${selectedCountry === 'all' ? 'active' : ''}" data-country="all">כל המדינות (${state.businesses.length})</button>`;
+      Object.entries(countryCounts).forEach(([country, count]) => {
+        pillsHTML += `<button class="pill ${selectedCountry === country ? 'active' : ''}" data-country="${country}">${country} (${count})</button>`;
+      });
+      pillsContainer.innerHTML = pillsHTML;
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = state.businesses.filter(b => {
+        const matchCountry = selectedCountry === "all" || b.country === selectedCountry;
+        const matchCategory = selectedCategory === "all" || b.category === selectedCategory;
+        const matchSearch = !q || [b.name, b.owner, b.country, b.city, b.category, b.description, b.website || ""].join(" ").toLowerCase().includes(q);
+        return matchCountry && matchCategory && matchSearch;
+      });
+
+      document.getElementById("resultsCount").textContent = `${filtered.length} תוצאות`;
+      document.getElementById("statsText").textContent = `${Object.keys(countryCounts).length} מדינות · ${state.businesses.length} עסקים באינדקס`;
+
+      const gridWrapper = document.getElementById("gridWrapper");
+      const grid = document.getElementById("businessesGrid");
+      if (state.blurEnabled) {
+        gridWrapper.classList.add("is-blurred");
+        grid.classList.add("blurred");
+      } else {
+        gridWrapper.classList.remove("is-blurred");
+        grid.classList.remove("blurred");
+      }
+
+      grid.innerHTML = filtered.length === 0
+        ? `<p style="color: var(--muted);">לא נמצאו עסקים התואמים את הסינון.</p>`
+        : filtered.map(b => {
+          const safeUrl = normalizeUrl(b.website);
+          return `
+            <article class="card">
+              <div class="card-top">
+                <div class="card-brand">
+                  ${b.logo ? `<img class="card-logo" src="${b.logo}" alt="${b.name}" />` : ""}
+                  <h3 class="card-title">${b.name}</h3>
+                </div>
+                <span class="tag">${b.category}</span>
+              </div>
+              <div class="card-meta">${b.city}, ${b.country} · ${b.owner}</div>
+              <p class="card-desc">${b.description}</p>
+              ${safeUrl ? `<a class="card-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer">🌐 לאתר העסק</a>` : ""}
+              <div class="card-contact">
+                ${b.phone ? `📞 ${b.phone} &nbsp;|&nbsp; ` : ""} ✉️ ${b.email || ""}
+              </div>
+            </article>
+          `;
+        }).join("");
+
+      const approvedNotices = state.notices.filter(n => n.approved);
+      const noticesGrid = document.getElementById("noticesGrid");
+      noticesGrid.innerHTML = approvedNotices.length === 0
+        ? `<p style="color:var(--muted); font-size:14px;">אין כרגע מודעות פתוחות בלוח.</p>`
+        : approvedNotices.map(n => `
+          <div class="notice-card">
+            <div class="notice-title">${n.title}</div>
+            <div class="notice-body">${n.body}</div>
+            <div class="notice-meta">ליצירת קשר: ${n.contact}</div>
+          </div>
+        `).join("");
+
+      renderAdminPanel();
+    }
+
+    function renderAdminPanel() {
+      const unapprovedNotices = state.notices.filter(n => !n.approved).length;
+      const totalPending = state.pending.length + unapprovedNotices;
+
+      const pendingBadge = document.getElementById("pendingBadge");
+      if (totalPending > 0) {
+        pendingBadge.style.display = "inline-block";
+        pendingBadge.textContent = totalPending;
+      } else {
+        pendingBadge.style.display = "none";
+      }
+
+      document.getElementById("tabPendingCount").textContent = state.pending.length;
+      document.getElementById("tabActiveCount").textContent = state.businesses.length;
+      document.getElementById("tabNoticesCount").textContent = state.notices.length;
+
+      const pendingList = document.getElementById("pendingList");
+      pendingList.innerHTML = state.pending.length === 0
+        ? `<p style="color:var(--muted); font-size:14px;">אין עסקים הממתינים לאישור.</p>`
+        : state.pending.map((item, idx) => `
+          <div class="admin-item">
+            <div style="display:flex; gap:10px; align-items:center;">
+              ${item.logo ? `<img src="${item.logo}" style="width:44px; height:44px; border-radius:8px; object-fit:cover;" />` : ""}
+              <div>
+                <strong>${item.name}</strong> (${item.category})<br>
+                <small style="color:var(--muted);">${item.owner} · ${item.city}, ${item.country} · ${item.email}</small>
+                ${item.website ? `<div><small>🌐 ${item.website}</small></div>` : ""}
+                <p style="font-size:13px; margin-top:4px;">${item.description}</p>
+              </div>
+            </div>
+            <div class="admin-actions">
+              <button class="btn-sm btn-approve" onclick="approveBusiness(${idx})">✔ אשר ופרסם</button>
+              <button class="btn-sm btn-delete" onclick="rejectPending(${idx})">✖ דחה</button>
+            </div>
+          </div>
+        `).join("");
+
+      document.getElementById("activeAdminList").innerHTML = state.businesses.map((item, idx) => `
+        <div class="admin-item">
+          <div style="display:flex; gap:10px; align-items:center;">
+            ${item.logo ? `<img src="${item.logo}" style="width:40px; height:40px; border-radius:8px; object-fit:cover;" />` : ""}
+            <div>
+              <strong>${item.name}</strong> · <span class="tag">${item.category}</span><br>
+              <small style="color:var(--muted);">${item.owner} · ${item.city}, ${item.country}</small>
+            </div>
+          </div>
+          <div class="admin-actions">
+            <button class="btn-sm btn-delete" onclick="deleteActiveBusiness(${idx})">מחק עסק</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("adminNoticesList").innerHTML = state.notices.map((n, idx) => `
+        <div class="admin-item">
+          <div>
+            <strong>${n.title}</strong> ${n.approved ? `<span class="tag" style="background:#dcfce7; color:#166534;">מאושר</span>` : `<span class="tag" style="background:#fef3c7; color:#92400e;">ממתין לאישור</span>`}<br>
+            <p style="font-size:13px; margin:4px 0;">${n.body}</p>
+            <small style="color:var(--muted);">${n.contact}</small>
+          </div>
+          <div class="admin-actions">
+            ${!n.approved ? `<button class="btn-sm btn-approve" onclick="approveNotice(${idx})">✔ אשר מודעה</button>` : ""}
+            <button class="btn-sm btn-delete" onclick="deleteNotice(${idx})">מחק</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("categoriesManageList").innerHTML = state.categories.map((cat, idx) => `
+        <div class="admin-item" style="padding:10px 14px;">
+          <strong>${cat}</strong>
+          <div class="admin-actions">
+            <button class="btn-sm btn-edit" onclick="editCategory(${idx})">✎ ערוך שם</button>
+            <button class="btn-sm btn-delete" onclick="removeCategory(${idx})">מחק</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("blurToggleInput").checked = !!state.blurEnabled;
+      document.getElementById("announcementInput").value = state.announcement || "";
+      document.getElementById("exportBox").value = JSON.stringify(state, null, 2);
+    }
+
+    // הוספת עסק ישירה על ידי המנהלת
+    document.getElementById("directBusinessForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const logoFile = document.getElementById("dirLogo").files[0];
+      const logoDataUrl = await resizeImageToDataUrl(logoFile, 120);
+
+      state.businesses.unshift({
+        id: Date.now(),
+        name: document.getElementById("dirName").value.trim(),
+        owner: document.getElementById("dirOwner").value.trim(),
+        email: document.getElementById("dirEmail").value.trim(),
+        phone: document.getElementById("dirPhone").value.trim(),
+        country: document.getElementById("dirCountry").value.trim(),
+        city: document.getElementById("dirCity").value.trim(),
+        category: document.getElementById("dirCategory").value,
+        website: document.getElementById("dirWebsite").value.trim(),
+        logo: logoDataUrl,
+        description: document.getElementById("dirDescription").value.trim()
+      });
+      await saveState();
+
+      const msg = document.getElementById("dirStatusMsg");
+      msg.className = "status-msg success";
+      msg.textContent = "העסק נשמר בענן ומופיע מיד לכולן!";
+      e.target.reset();
+    });
+
+    // פעולות מנהלת
+    window.approveBusiness = function(idx) {
+      const biz = state.pending.splice(idx, 1)[0];
+      biz.id = Date.now();
+      state.businesses.unshift(biz);
+      saveState();
+    };
+    window.rejectPending = function(idx) { state.pending.splice(idx, 1); saveState(); };
+    window.deleteActiveBusiness = function(idx) {
+      if (confirm("למחוק עסק זה מהאינדקס?")) { state.businesses.splice(idx, 1); saveState(); }
+    };
+    window.approveNotice = function(idx) { state.notices[idx].approved = true; saveState(); };
+    window.deleteNotice = function(idx) { state.notices.splice(idx, 1); saveState(); };
+
+    window.editCategory = function(idx) {
+      const oldName = state.categories[idx];
+      const newName = prompt("ערוך את שם הקטגוריה:", oldName);
+      if (newName && newName.trim() && newName.trim() !== oldName) {
+        const clean = newName.trim();
+        state.categories[idx] = clean;
+        state.businesses.forEach(b => { if (b.category === oldName) b.category = clean; });
+        state.pending.forEach(b => { if (b.category === oldName) b.category = clean; });
+        saveState();
+      }
+    };
+
+    window.removeCategory = function(idx) {
+      if (confirm("למחוק קטגוריה זו?")) { state.categories.splice(idx, 1); saveState(); }
+    };
+
+    document.getElementById("addCategoryBtn").addEventListener("click", () => {
+      const input = document.getElementById("newCategoryInput");
+      const val = input.value.trim();
+      if (val && !state.categories.includes(val)) {
+        state.categories.push(val);
+        input.value = "";
+        saveState();
+      }
+    });
+
+    document.getElementById("adminAddNoticeBtn").addEventListener("click", () => {
+      const title = document.getElementById("adminNoticeTitle").value.trim();
+      const contact = document.getElementById("adminNoticeContact").value.trim();
+      const body = document.getElementById("adminNoticeBody").value.trim();
+      if (!title || !body) return alert("יש למלא כותרת ותוכן");
+      state.notices.unshift({ id: Date.now(), title, body, contact, approved: true });
+      document.getElementById("adminNoticeTitle").value = "";
+      document.getElementById("adminNoticeContact").value = "";
+      document.getElementById("adminNoticeBody").value = "";
+      saveState();
+    });
+
+    document.getElementById("siteLogoUpload").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      state.siteLogo = await resizeImageToDataUrl(file, 120);
+      saveState();
+    });
+
+    document.getElementById("removeSiteLogoBtn").addEventListener("click", () => {
+      state.siteLogo = "";
+      saveState();
+    });
+
+    document.getElementById("saveAnnouncementBtn").addEventListener("click", () => {
+      state.blurEnabled = document.getElementById("blurToggleInput").checked;
+      state.announcement = document.getElementById("announcementInput").value.trim();
+      saveState();
+      alert("ההגדרות נשמרו בענן!");
+    });
+
+    document.getElementById("copyExportBtn").addEventListener("click", () => {
+      const box = document.getElementById("exportBox");
+      box.select();
+      navigator.clipboard.writeText(box.value);
+      alert("הנתונים הועתקו ללוח!");
+    });
+
+    // כניסה לפאנל ניהול עם סיסמה
+    const authBackdrop = document.getElementById("authBackdrop");
+    const adminBackdrop = document.getElementById("adminBackdrop");
+    const authStatusMsg = document.getElementById("authStatusMsg");
+
+    document.getElementById("openAdminBtn").addEventListener("click", () => {
+      if (isAdminAuthenticated) {
+        adminBackdrop.classList.add("open");
+      } else {
+        authStatusMsg.style.display = "none";
+        document.getElementById("adminPasswordInput").value = "";
+        authBackdrop.classList.add("open");
+        document.getElementById("adminPasswordInput").focus();
+      }
+    });
+
+    document.getElementById("closeAuthBtn").addEventListener("click", () => authBackdrop.classList.remove("open"));
+    document.getElementById("closeAdminBtn").addEventListener("click", () => adminBackdrop.classList.remove("open"));
+    document.getElementById("logoutAdminBtn").addEventListener("click", () => {
+      isAdminAuthenticated = false;
+      sessionStorage.removeItem("gesher_admin_auth");
+      adminBackdrop.classList.remove("open");
+    });
+
+    document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pass = document.getElementById("adminPasswordInput").value;
+      if (pass === ADMIN_PASSWORD) {
+        isAdminAuthenticated = true;
+        sessionStorage.setItem("gesher_admin_auth", "true");
+        document.getElementById("adminPasswordInput").value = "";
+        authBackdrop.classList.remove("open");
+        adminBackdrop.classList.add("open");
+      } else {
+        authStatusMsg.className = "status-msg error";
+        authStatusMsg.textContent = "סיסמה שגויה. נסי שוב.";
+      }
+    });
+
+    // לשוניות בפאנל הניהול
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // חיפוש וסינון
+    document.getElementById("searchInput").addEventListener("input", e => { searchQuery = e.target.value; renderAll(); });
+    document.getElementById("categorySelect").addEventListener("change", e => { selectedCategory = e.target.value; renderAll(); });
+    document.getElementById("countryPills").addEventListener("click", e => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      selectedCountry = btn.dataset.country;
+      renderAll();
+    });
+
+    // טופס הרשמת עסק של גולשות
+    const form = document.getElementById("businessForm");
+    const statusMsg = document.getElementById("statusMsg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+      const logoFile = document.getElementById("logoInput").files[0];
+      const logoDataUrl = await resizeImageToDataUrl(logoFile, 120);
+
+      state.pending.unshift({
+        name: data.business_name,
+        owner: data.owner_name,
+        email: data.email,
+        phone: data.phone,
+        website: data.website || "",
+        logo: logoDataUrl,
+        country: data.country,
+        city: data.city,
+        category: data.category,
+        description: data.description
+      });
+      await saveState();
+
+      statusMsg.className = "status-msg success";
+      statusMsg.textContent = "מעולה! נרשמת בחינם – נשמור לך מקום ונודיע ברגע שהמאגר ייפתח.";
+      form.reset();
+    });
+
+    // טופס לוח מודעות קהילתי
+    document.getElementById("toggleNoticeFormBtn").addEventListener("click", () => {
+      const nf = document.getElementById("noticeForm");
+      nf.style.display = nf.style.display === "none" ? "block" : "none";
+    });
+
+    document.getElementById("noticeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("noticeTitle").value.trim();
+      const contact = document.getElementById("noticeContact").value.trim();
+      const body = document.getElementById("noticeBody").value.trim();
+
+      state.notices.unshift({ id: Date.now(), title, body, contact, approved: false });
+      await saveState();
+
+      const nStatus = document.getElementById("noticeStatusMsg");
+      nStatus.className = "status-msg success";
+      nStatus.textContent = "המודעה נשלחה ותפורסם בלוח מיד לאחר אישור מנהלת!";
+      e.target.reset();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
