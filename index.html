@@ -4,12 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gesher – מאגר של נשות עסקים חרדיות בעברית בחו״ל</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <!-- ספריות Firebase -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --navy: #0c2744;
@@ -33,7 +31,6 @@
       line-height: 1.5;
     }
 
-    /* באנר הודעות עליון */
     .announcement-bar {
       background: #fef3c7;
       color: #92400e;
@@ -46,7 +43,6 @@
     }
     .announcement-bar.visible { display: block; }
 
-    /* סרגל עליון */
     header {
       background: #ffffff;
       border-bottom: 1px solid var(--border);
@@ -72,6 +68,7 @@
       cursor: pointer;
     }
     .btn-primary:hover { background: var(--navy-dark); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-outline {
       background: #fff;
@@ -100,18 +97,17 @@
 
     .nav-link { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
 
-    .brand { display: flex; align-items: center; gap: 10px; text-align: right; }
-    .brand-title { font-weight: 800; font-size: 18px; color: var(--navy); line-height: 1.1; }
+    .brand { display: flex; align-items: center; gap: 12px; text-align: right; }
+    .brand-title { font-weight: 800; font-size: 19px; color: var(--navy); line-height: 1.1; }
     .brand-sub { font-size: 12px; color: var(--muted); }
     .brand-badge {
-      width: 40px; height: 40px; border: 1.5px solid var(--navy);
-      border-radius: 8px; display: grid; place-items: center;
+      width: 50px; height: 50px; border: 1.5px solid var(--border);
+      border-radius: 10px; display: grid; place-items: center;
       font-weight: 800; color: var(--navy); font-size: 13px;
       overflow: hidden; background: #fff;
     }
-    .brand-badge img { width: 100%; height: 100%; object-fit: contain; }
+    .brand-badge img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* באנר כחול ראשי */
     .hero {
       background: linear-gradient(135deg, #0b2440 0%, #07192e 100%);
       color: #ffffff;
@@ -137,7 +133,6 @@
 
     .container { max-width: 1120px; margin: 0 auto; padding: 28px 24px 60px; }
 
-    /* אזור הרשמה נפרד + מסר דחיפות */
     .section-box {
       background: #ffffff;
       border: 1px solid var(--border);
@@ -197,7 +192,6 @@
     }
     .form-group textarea { min-height: 85px; resize: vertical; }
 
-    /* לוח מודעות / בקשות קהילה */
     .board-header {
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
@@ -216,7 +210,6 @@
     .notice-body { font-size: 14px; color: #334155; }
     .notice-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
-    /* אזור הסינון והתוצאות */
     .filters-bar {
       display: flex; flex-wrap: wrap; align-items: center;
       justify-content: space-between; gap: 16px; margin-bottom: 24px;
@@ -235,7 +228,6 @@
     }
     .results-count { font-size: 14px; color: var(--muted); }
 
-    /* אזור הכרטיסים + מצב טשטוש */
     .grid-wrapper { position: relative; border-radius: 16px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
     .grid.blurred .card {
@@ -285,7 +277,6 @@
       margin-top: auto; padding-top: 8px; border-top: 1px solid #f1f5f9;
     }
 
-    /* מודאל (כניסת סיסמה + פאנל ניהול) */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       display: none; align-items: center; justify-content: center;
@@ -336,7 +327,6 @@
 </head>
 <body>
 
-  <!-- באנר הודעות דינמי -->
   <div class="announcement-bar" id="announcementBar"></div>
 
   <header>
@@ -352,9 +342,11 @@
     <div class="brand">
       <div>
         <div class="brand-title">Gesher</div>
-        <div class="brand-sub">גשר · אינדקס עולמי</div>
+        <div class="brand-sub">גשר · קהילת ישראליות חרדיות בחו״ל</div>
       </div>
-      <div class="brand-badge" id="siteLogoBox">גשר</div>
+      <div class="brand-badge" id="siteLogoBox">
+        <img src="assets/logo.png" alt="Gesher Logo" />
+      </div>
     </div>
   </header>
 
@@ -370,13 +362,12 @@
         <span>🔍</span>
         <input type="text" id="searchInput" placeholder="חיפוש לפי שם עסק, תחום, עיר, מדינה או תיאור..." />
       </div>
-      <div class="hero-stats" id="statsText">מדינות · עסקים באינדקס</div>
+      <div class="hero-stats" id="statsText">טוען נתונים...</div>
     </div>
   </section>
 
   <main class="container" id="index">
 
-    <!-- אזור הרשמה נפרד + מסר דחיפות -->
     <section class="section-box" id="register-section">
       <div class="reg-banner">
         <h2>לתושבות הארץ:</h2>
@@ -385,7 +376,8 @@
 
       <div class="urgency-box">
         <div class="urgency-text">
-כל נותנת שירות מוסיפה ערך למפה.המאגר פתוח לחיפוש ולהוספת פרטים. אם את תושבת חו״ל עם עסק או שירות — הוסיפי את עצמך כדי שיוכלו לאתר ולהמליץ עלייך, ואם את מכירה כזו — העבירי לה את הקישור.        </div>
+          כל נותנת שירות מוסיפה ערך למפה. המאגר פתוח לחיפוש ולהוספת פרטים. אם את תושבת חו״ל עם עסק או שירות — הוסיפי את עצמך כדי שיוכלו לאתר ולהמליץ עלייך, ואם את מכירה כזו — העבירי לה את הקישור.
+        </div>
         <span class="urgency-pill">הטבת השקה: חינם כעת</span>
       </div>
 
@@ -449,12 +441,11 @@
           </div>
         </div>
 
-        <button type="submit" class="btn-primary">הצטרפות עכשיו בחינם וקבלת עדכון בפתיחה</button>
+        <button type="submit" id="businessSubmitBtn" class="btn-primary">הצטרפות עכשיו בחינם וקבלת עדכון בפתיחה</button>
         <div class="status-msg" id="statusMsg"></div>
       </form>
     </section>
 
-    <!-- לוח מודעות ובקשות מהקהילה -->
     <section class="section-box" id="notices-section">
       <div class="board-header">
         <div>
@@ -479,14 +470,13 @@
             <textarea id="noticeBody" placeholder="פרטי הבקשה, תאריכים רלוונטיים וכו'..." required></textarea>
           </div>
         </div>
-        <button type="submit" class="btn-primary">שליחת מודעה לאישור</button>
+        <button type="submit" id="noticeSubmitBtn" class="btn-primary">שליחת מודעה לאישור</button>
         <div class="status-msg" id="noticeStatusMsg"></div>
       </form>
 
       <div class="board-grid" id="noticesGrid"></div>
     </section>
 
-    <!-- סינון ורשימת עסקים -->
     <div class="filters-bar">
       <div class="country-pills" id="countryPills"></div>
 
@@ -527,7 +517,7 @@
           <label for="adminPasswordInput">סיסמת מנהלת *</label>
           <input type="password" id="adminPasswordInput" placeholder="הזיני סיסמה..." required />
         </div>
-        <button class="btn-primary" type="submit" style="width:100%;">כניסה</button>
+        <button class="btn-primary" id="loginSubmitBtn" type="submit" style="width:100%;">כניסה</button>
       </form>
 
       <div class="status-msg" id="authStatusMsg"></div>
@@ -540,6 +530,7 @@
       <div class="modal-header">
         <h2>⚙ פאנל ניהול – Gesher</h2>
         <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-outline" id="refreshAdminBtn" type="button" style="font-size:12px; padding:5px 10px;">↻ רענן נתונים</button>
           <button class="btn-outline" id="logoutAdminBtn" type="button" style="font-size:12px; padding:5px 10px;">התנתק</button>
           <button class="close-btn" id="closeAdminBtn">&times;</button>
         </div>
@@ -555,7 +546,6 @@
         <button class="tab-btn" data-tab="tab-export">גיבוי</button>
       </div>
 
-      <!-- 0. הוספת עסק ישירה על ידי המנהלת -->
       <div class="tab-panel active" id="tab-add-direct">
         <form id="directBusinessForm">
           <div class="reg-grid">
@@ -605,17 +595,14 @@
         </form>
       </div>
 
-      <!-- 1. עסקים ממתינים -->
       <div class="tab-panel" id="tab-pending">
         <div id="pendingList"></div>
       </div>
 
-      <!-- 2. עסקים פעילים -->
       <div class="tab-panel" id="tab-active">
         <div id="activeAdminList"></div>
       </div>
 
-      <!-- 3. ניהול לוח מודעות -->
       <div class="tab-panel" id="tab-notices">
         <h4 style="margin-bottom:10px; color:var(--navy);">הוספת מודעה ישירות ללוח:</h4>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
@@ -629,7 +616,6 @@
         <div id="adminNoticesList"></div>
       </div>
 
-      <!-- 4. עריכת קטגוריות -->
       <div class="tab-panel" id="tab-categories">
         <div style="display:flex; gap:8px; margin-bottom:16px;">
           <input type="text" id="newCategoryInput" placeholder="שם קטגוריה חדשה..." style="flex:1; padding:10px; border:1px solid var(--border); border-radius:8px; font-family:inherit;" />
@@ -638,12 +624,11 @@
         <div id="categoriesManageList"></div>
       </div>
 
-      <!-- 5. לוגו והגדרות -->
       <div class="tab-panel" id="tab-branding">
         <div class="form-group">
           <label>העלאת לוגו ראשי לאתר (מופיע בראש העמוד):</label>
           <input type="file" id="siteLogoUpload" accept="image/*" />
-          <button class="btn-outline" id="removeSiteLogoBtn" type="button" style="margin-top:8px;">הסר לוגו והחזר לטקסט "גשר"</button>
+          <button class="btn-outline" id="removeSiteLogoBtn" type="button" style="margin-top:8px;">החזר ללוגו ברירת המחדל</button>
         </div>
 
         <div class="form-group" style="margin-top:16px;">
@@ -660,7 +645,6 @@
         <button class="btn-primary" id="saveAnnouncementBtn" type="button">שמור הגדרות</button>
       </div>
 
-      <!-- 6. גיבוי -->
       <div class="tab-panel" id="tab-export">
         <textarea id="exportBox" readonly style="width:100%; height:150px; padding:10px; border:1px solid var(--border); border-radius:8px; font-family:monospace; font-size:12px; direction:ltr;"></textarea>
         <button class="btn-outline" id="copyExportBtn" type="button" style="margin-top:8px;">העתק נתונים</button>
@@ -669,106 +653,113 @@
   </div>
 
   <script>
-    // שני את הסיסמה הזו לסיסמה האישית שלך
-    const ADMIN_PASSWORD = "BHHT1071.11219";
+    // שום סיסמה ושום מפתח GitHub לא נמצאים כאן בקוד!
+    // הכל מנוהל דרך פונקציית השרת המאובטחת ב-Netlify (/.netlify/functions/api)
+    const API_ENDPOINT = "/.netlify/functions/api";
 
-    // הגדרות Firebase של פרויקט gesher1-cc
-    const firebaseConfig = {
-      apiKey: "AIzaSyAbi7O_EkkVFWNSJGZ5GoW18aTOJ2es4m8",
-      authDomain: "gesher1-cc.firebaseapp.com",
-      projectId: "gesher1-cc",
-      storageBucket: "gesher1-cc.firebasestorage.app",
-      messagingSenderId: "489305625505",
-      appId: "1:489305625505:web:caf3f053fa2320cc8731e0",
-      measurementId: "G-RV44621RKD"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-    const docRef = db.collection("gesher").doc("main");
-
-    const defaultData = {
-      siteLogo: "",
-      blurEnabled: true,
-      businesses: [
-        {
-          id: 1,
-          name: "ליווי רילוקיישן למשפחות",
-          owner: "רחל כהן",
-          email: "rachel@example.com",
-          phone: "+1-718-555-0192",
-          website: "https://example.com",
-          logo: "",
-          country: "ארצות הברית",
-          city: "ברוקלין, ניו יורק",
-          category: "רילוקיישן ונדל״ן",
-          description: "סיוע במציאת דיור, בתי ספר, קהילה ושירותים בעברית למשפחות העוברות לארה״ב."
-        },
-        {
-          id: 2,
-          name: "ייעוץ עסקי ויזמות נשים",
-          owner: "מיכל לוי",
-          email: "michal@example.com",
-          phone: "+972-50-000-0000",
-          website: "https://example.com",
-          logo: "",
-          country: "ישראל",
-          city: "ירושלים",
-          category: "ייעוץ וליווי",
-          description: "ליווי אסטרטגי לעסקים, פיתוח שווקים בינלאומיים ובניית מותג."
-        },
-        {
-          id: 3,
-          name: "שירותי מדיה ותקשורת",
-          owner: "שרה גולד",
-          email: "sara@example.com",
-          phone: "+44-20-0000-0000",
-          website: "https://example.com",
-          logo: "",
-          country: "בריטניה",
-          city: "לונדון",
-          category: "שיווק ומדיה",
-          description: "חיבור לתקשורת, הפקת תוכן וייצוג דוברות ומרואיינות לקהל הבינלאומי."
-        }
-      ],
+    let state = {
+      siteLogo: "assets/logo.png",
+      blurEnabled: false,
+      announcement: "",
+      categories: ["ייעוץ וליווי", "רילוקיישן ונדל״ן", "שיווק ומדיה", "בריאות ורווחה", "קולינריה וקינוחים"],
+      businesses: [],
       pending: [],
-      notices: [
-        {
-          id: 101,
-          title: "מחפשת דירה בברוקלין לשבועיים",
-          body: "שלום לכולן, מגיעה עם המשפחה בחודש הבא לברוקלין ומחפשת דירת 3 חדרים מרוהטת באזור בורו פארק / פלטבוש.",
-          contact: "אסתי · 052-7600000",
-          approved: true
-        }
-      ],
-      categories: ["ייעוץ וליווי", "רילוקיישן ונדל״ן", "שיווק ומדיה", "בריאות ורווחה"],
-      announcement: ""
+      notices: []
     };
 
-    let state = structuredClone(defaultData);
-    let isAdminAuthenticated = sessionStorage.getItem("gesher_admin_auth") === "true";
+    let adminPassword = sessionStorage.getItem("gesher_admin_pass") || "";
+    let isAdminAuthenticated = Boolean(adminPassword);
 
-    async function saveState() {
-      renderAll();
-      try {
-        await docRef.set(state);
-      } catch (err) {
-        console.error("שגיאה בשמירה לענן:", err);
-      }
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    // האזנה בזמן אמת לכל שינוי במסד הנתונים ב-Firestore
-    docRef.onSnapshot((snap) => {
-      if (snap.exists) {
-        state = { ...defaultData, ...snap.data() };
-        renderAll();
-      } else {
-        docRef.set(defaultData).catch((err) => console.error("שגיאה ביצירת מסמך ראשוני:", err));
+    function normalizeUrl(url) {
+      if (!url) return "";
+      const trimmed = String(url).trim();
+      if (!trimmed) return "";
+      if (/^javascript:/i.test(trimmed)) return "";
+      return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    }
+
+    async function loadState() {
+      try {
+        const res = await fetch(API_ENDPOINT, {
+          headers: adminPassword ? { "x-admin-password": adminPassword } : {}
+        });
+        const json = await res.json();
+        if (json.ok && json.state) {
+          state = {
+            siteLogo: json.state.siteLogo || "assets/logo.png",
+            blurEnabled: Boolean(json.state.blurEnabled),
+            announcement: json.state.announcement || "",
+            categories: json.state.categories || [],
+            businesses: json.state.businesses || [],
+            pending: json.state.pending || [],
+            notices: json.state.notices || []
+          };
+          isAdminAuthenticated = Boolean(json.isAdmin);
+          if (!isAdminAuthenticated) {
+            adminPassword = "";
+            sessionStorage.removeItem("gesher_admin_pass");
+          }
+          renderAll();
+          return;
+        }
+      } catch (err) {
+        console.warn("טוען קובץ מקומי כגיבוי:", err);
       }
-    }, (err) => {
-      console.error("שגיאת קריאה מ-Firestore:", err);
+
+      try {
+        const fallback = await fetch("data/store.json?t=" + Date.now());
+        if (fallback.ok) {
+          const data = await fallback.json();
+          state = {
+            siteLogo: data.siteLogo || "assets/logo.png",
+            blurEnabled: Boolean(data.blurEnabled),
+            announcement: data.announcement || "",
+            categories: data.categories || [],
+            businesses: data.businesses || [],
+            pending: [],
+            notices: (data.notices || []).filter(n => n.approved)
+          };
+        }
+      } catch (e) {
+        console.error("שגיאת טעינה:", e);
+      }
       renderAll();
-    });
+    }
+
+    async function saveAdminState() {
+      renderAll();
+      try {
+        const res = await fetch(API_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-password": adminPassword
+          },
+          body: JSON.stringify({ action: "admin_save", state })
+        });
+        const json = await res.json();
+        if (!res.ok || !json.ok) {
+          alert("שגיאה בשמירה לגיטהאב: " + (json.error || "שגיאת הרשאה"));
+          return false;
+        }
+        state = { ...state, ...json.state };
+        renderAll();
+        return true;
+      } catch (err) {
+        alert("שגיאת תקשורת מול השרת. ודאי שהגדרת GITHUB_TOKEN ו-GITHUB_REPO ב-Netlify.");
+        return false;
+      }
+    }
 
     function resizeImageToDataUrl(file, maxSize = 120) {
       return new Promise((resolve) => {
@@ -792,20 +783,14 @@
       });
     }
 
-    function normalizeUrl(url) {
-      if (!url) return "";
-      const trimmed = url.trim();
-      if (!trimmed) return "";
-      return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-    }
-
     let selectedCountry = "all";
     let selectedCategory = "all";
     let searchQuery = "";
 
     function renderAll() {
       const siteLogoBox = document.getElementById("siteLogoBox");
-      siteLogoBox.innerHTML = state.siteLogo ? `<img src="${state.siteLogo}" alt="Gesher Logo" />` : "גשר";
+      const logoSrc = state.siteLogo || "assets/logo.png";
+      siteLogoBox.innerHTML = `<img src="${escapeHtml(logoSrc)}" alt="Gesher Logo" />`;
 
       const bar = document.getElementById("announcementBar");
       if (state.announcement && state.announcement.trim() !== "") {
@@ -820,10 +805,10 @@
       const dirCatSelect = document.getElementById("dirCategory");
 
       catSelect.innerHTML = `<option value="all">כל הקטגוריות</option>` +
-        state.categories.map(c => `<option value="${c}">${c}</option>`).join("");
+        state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
       catSelect.value = selectedCategory;
 
-      const catOptionsHTML = state.categories.map(c => `<option value="${c}">${c}</option>`).join("");
+      const catOptionsHTML = state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
       const currentFormCat = formCatSelect.value;
       formCatSelect.innerHTML = catOptionsHTML;
       if (currentFormCat && state.categories.includes(currentFormCat)) formCatSelect.value = currentFormCat;
@@ -839,7 +824,7 @@
       const pillsContainer = document.getElementById("countryPills");
       let pillsHTML = `<button class="pill ${selectedCountry === 'all' ? 'active' : ''}" data-country="all">כל המדינות (${state.businesses.length})</button>`;
       Object.entries(countryCounts).forEach(([country, count]) => {
-        pillsHTML += `<button class="pill ${selectedCountry === country ? 'active' : ''}" data-country="${country}">${country} (${count})</button>`;
+        pillsHTML += `<button class="pill ${selectedCountry === country ? 'active' : ''}" data-country="${escapeHtml(country)}">${escapeHtml(country)} (${count})</button>`;
       });
       pillsContainer.innerHTML = pillsHTML;
 
@@ -872,16 +857,16 @@
             <article class="card">
               <div class="card-top">
                 <div class="card-brand">
-                  ${b.logo ? `<img class="card-logo" src="${b.logo}" alt="${b.name}" />` : ""}
-                  <h3 class="card-title">${b.name}</h3>
+                  ${b.logo ? `<img class="card-logo" src="${escapeHtml(b.logo)}" alt="${escapeHtml(b.name)}" />` : ""}
+                  <h3 class="card-title">${escapeHtml(b.name)}</h3>
                 </div>
-                <span class="tag">${b.category}</span>
+                <span class="tag">${escapeHtml(b.category)}</span>
               </div>
-              <div class="card-meta">${b.city}, ${b.country} · ${b.owner}</div>
-              <p class="card-desc">${b.description}</p>
-              ${safeUrl ? `<a class="card-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer">🌐 לאתר העסק</a>` : ""}
+              <div class="card-meta">${escapeHtml(b.city)}, ${escapeHtml(b.country)} · ${escapeHtml(b.owner)}</div>
+              <p class="card-desc">${escapeHtml(b.description)}</p>
+              ${safeUrl ? `<a class="card-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">🌐 לאתר העסק</a>` : ""}
               <div class="card-contact">
-                ${b.phone ? `📞 ${b.phone} &nbsp;|&nbsp; ` : ""} ✉️ ${b.email || ""}
+                ${b.phone ? `📞 ${escapeHtml(b.phone)} &nbsp;|&nbsp; ` : ""} ✉️ ${escapeHtml(b.email || "")}
               </div>
             </article>
           `;
@@ -893,13 +878,17 @@
         ? `<p style="color:var(--muted); font-size:14px;">אין כרגע מודעות פתוחות בלוח.</p>`
         : approvedNotices.map(n => `
           <div class="notice-card">
-            <div class="notice-title">${n.title}</div>
-            <div class="notice-body">${n.body}</div>
-            <div class="notice-meta">ליצירת קשר: ${n.contact}</div>
+            <div class="notice-title">${escapeHtml(n.title)}</div>
+            <div class="notice-body">${escapeHtml(n.body)}</div>
+            <div class="notice-meta">ליצירת קשר: ${escapeHtml(n.contact)}</div>
           </div>
         `).join("");
 
-      renderAdminPanel();
+      if (isAdminAuthenticated) {
+        renderAdminPanel();
+      } else {
+        document.getElementById("pendingBadge").style.display = "none";
+      }
     }
 
     function renderAdminPanel() {
@@ -924,12 +913,12 @@
         : state.pending.map((item, idx) => `
           <div class="admin-item">
             <div style="display:flex; gap:10px; align-items:center;">
-              ${item.logo ? `<img src="${item.logo}" style="width:44px; height:44px; border-radius:8px; object-fit:cover;" />` : ""}
+              ${item.logo ? `<img src="${escapeHtml(item.logo)}" style="width:44px; height:44px; border-radius:8px; object-fit:cover;" />` : ""}
               <div>
-                <strong>${item.name}</strong> (${item.category})<br>
-                <small style="color:var(--muted);">${item.owner} · ${item.city}, ${item.country} · ${item.email}</small>
-                ${item.website ? `<div><small>🌐 ${item.website}</small></div>` : ""}
-                <p style="font-size:13px; margin-top:4px;">${item.description}</p>
+                <strong>${escapeHtml(item.name)}</strong> (${escapeHtml(item.category)})<br>
+                <small style="color:var(--muted);">${escapeHtml(item.owner)} · ${escapeHtml(item.city)}, ${escapeHtml(item.country)} · ${escapeHtml(item.email)}</small>
+                ${item.website ? `<div><small>🌐 ${escapeHtml(item.website)}</small></div>` : ""}
+                <p style="font-size:13px; margin-top:4px;">${escapeHtml(item.description)}</p>
               </div>
             </div>
             <div class="admin-actions">
@@ -942,10 +931,10 @@
       document.getElementById("activeAdminList").innerHTML = state.businesses.map((item, idx) => `
         <div class="admin-item">
           <div style="display:flex; gap:10px; align-items:center;">
-            ${item.logo ? `<img src="${item.logo}" style="width:40px; height:40px; border-radius:8px; object-fit:cover;" />` : ""}
+            ${item.logo ? `<img src="${escapeHtml(item.logo)}" style="width:40px; height:40px; border-radius:8px; object-fit:cover;" />` : ""}
             <div>
-              <strong>${item.name}</strong> · <span class="tag">${item.category}</span><br>
-              <small style="color:var(--muted);">${item.owner} · ${item.city}, ${item.country}</small>
+              <strong>${escapeHtml(item.name)}</strong> · <span class="tag">${escapeHtml(item.category)}</span><br>
+              <small style="color:var(--muted);">${escapeHtml(item.owner)} · ${escapeHtml(item.city)}, ${escapeHtml(item.country)}</small>
             </div>
           </div>
           <div class="admin-actions">
@@ -957,9 +946,9 @@
       document.getElementById("adminNoticesList").innerHTML = state.notices.map((n, idx) => `
         <div class="admin-item">
           <div>
-            <strong>${n.title}</strong> ${n.approved ? `<span class="tag" style="background:#dcfce7; color:#166534;">מאושר</span>` : `<span class="tag" style="background:#fef3c7; color:#92400e;">ממתין לאישור</span>`}<br>
-            <p style="font-size:13px; margin:4px 0;">${n.body}</p>
-            <small style="color:var(--muted);">${n.contact}</small>
+            <strong>${escapeHtml(n.title)}</strong> ${n.approved ? `<span class="tag" style="background:#dcfce7; color:#166534;">מאושר</span>` : `<span class="tag" style="background:#fef3c7; color:#92400e;">ממתין לאישור</span>`}<br>
+            <p style="font-size:13px; margin:4px 0;">${escapeHtml(n.body)}</p>
+            <small style="color:var(--muted);">${escapeHtml(n.contact)}</small>
           </div>
           <div class="admin-actions">
             ${!n.approved ? `<button class="btn-sm btn-approve" onclick="approveNotice(${idx})">✔ אשר מודעה</button>` : ""}
@@ -970,7 +959,7 @@
 
       document.getElementById("categoriesManageList").innerHTML = state.categories.map((cat, idx) => `
         <div class="admin-item" style="padding:10px 14px;">
-          <strong>${cat}</strong>
+          <strong>${escapeHtml(cat)}</strong>
           <div class="admin-actions">
             <button class="btn-sm btn-edit" onclick="editCategory(${idx})">✎ ערוך שם</button>
             <button class="btn-sm btn-delete" onclick="removeCategory(${idx})">מחק</button>
@@ -983,7 +972,6 @@
       document.getElementById("exportBox").value = JSON.stringify(state, null, 2);
     }
 
-    // הוספת עסק ישירה על ידי המנהלת
     document.getElementById("directBusinessForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const logoFile = document.getElementById("dirLogo").files[0];
@@ -1002,27 +990,28 @@
         logo: logoDataUrl,
         description: document.getElementById("dirDescription").value.trim()
       });
-      await saveState();
 
-      const msg = document.getElementById("dirStatusMsg");
-      msg.className = "status-msg success";
-      msg.textContent = "העסק נשמר בענן ומופיע מיד לכולן!";
-      e.target.reset();
+      const ok = await saveAdminState();
+      if (ok) {
+        const msg = document.getElementById("dirStatusMsg");
+        msg.className = "status-msg success";
+        msg.textContent = "העסק נשמר בגיטהאב ומופיע מיד באתר!";
+        e.target.reset();
+      }
     });
 
-    // פעולות מנהלת
     window.approveBusiness = function(idx) {
       const biz = state.pending.splice(idx, 1)[0];
       biz.id = Date.now();
       state.businesses.unshift(biz);
-      saveState();
+      saveAdminState();
     };
-    window.rejectPending = function(idx) { state.pending.splice(idx, 1); saveState(); };
+    window.rejectPending = function(idx) { state.pending.splice(idx, 1); saveAdminState(); };
     window.deleteActiveBusiness = function(idx) {
-      if (confirm("למחוק עסק זה מהאינדקס?")) { state.businesses.splice(idx, 1); saveState(); }
+      if (confirm("למחוק עסק זה מהאינדקס?")) { state.businesses.splice(idx, 1); saveAdminState(); }
     };
-    window.approveNotice = function(idx) { state.notices[idx].approved = true; saveState(); };
-    window.deleteNotice = function(idx) { state.notices.splice(idx, 1); saveState(); };
+    window.approveNotice = function(idx) { state.notices[idx].approved = true; saveAdminState(); };
+    window.deleteNotice = function(idx) { state.notices.splice(idx, 1); saveAdminState(); };
 
     window.editCategory = function(idx) {
       const oldName = state.categories[idx];
@@ -1032,12 +1021,12 @@
         state.categories[idx] = clean;
         state.businesses.forEach(b => { if (b.category === oldName) b.category = clean; });
         state.pending.forEach(b => { if (b.category === oldName) b.category = clean; });
-        saveState();
+        saveAdminState();
       }
     };
 
     window.removeCategory = function(idx) {
-      if (confirm("למחוק קטגוריה זו?")) { state.categories.splice(idx, 1); saveState(); }
+      if (confirm("למחוק קטגוריה זו?")) { state.categories.splice(idx, 1); saveAdminState(); }
     };
 
     document.getElementById("addCategoryBtn").addEventListener("click", () => {
@@ -1046,7 +1035,7 @@
       if (val && !state.categories.includes(val)) {
         state.categories.push(val);
         input.value = "";
-        saveState();
+        saveAdminState();
       }
     });
 
@@ -1059,26 +1048,26 @@
       document.getElementById("adminNoticeTitle").value = "";
       document.getElementById("adminNoticeContact").value = "";
       document.getElementById("adminNoticeBody").value = "";
-      saveState();
+      saveAdminState();
     });
 
     document.getElementById("siteLogoUpload").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      state.siteLogo = await resizeImageToDataUrl(file, 120);
-      saveState();
+      state.siteLogo = await resizeImageToDataUrl(file, 140);
+      saveAdminState();
     });
 
     document.getElementById("removeSiteLogoBtn").addEventListener("click", () => {
-      state.siteLogo = "";
-      saveState();
+      state.siteLogo = "assets/logo.png";
+      saveAdminState();
     });
 
-    document.getElementById("saveAnnouncementBtn").addEventListener("click", () => {
+    document.getElementById("saveAnnouncementBtn").addEventListener("click", async () => {
       state.blurEnabled = document.getElementById("blurToggleInput").checked;
       state.announcement = document.getElementById("announcementInput").value.trim();
-      saveState();
-      alert("ההגדרות נשמרו בענן!");
+      const ok = await saveAdminState();
+      if (ok) alert("ההגדרות נשמרו בגיטהאב!");
     });
 
     document.getElementById("copyExportBtn").addEventListener("click", () => {
@@ -1088,13 +1077,13 @@
       alert("הנתונים הועתקו ללוח!");
     });
 
-    // כניסה לפאנל ניהול עם סיסמה
     const authBackdrop = document.getElementById("authBackdrop");
     const adminBackdrop = document.getElementById("adminBackdrop");
     const authStatusMsg = document.getElementById("authStatusMsg");
 
     document.getElementById("openAdminBtn").addEventListener("click", () => {
       if (isAdminAuthenticated) {
+        renderAdminPanel();
         adminBackdrop.classList.add("open");
       } else {
         authStatusMsg.style.display = "none";
@@ -1106,28 +1095,51 @@
 
     document.getElementById("closeAuthBtn").addEventListener("click", () => authBackdrop.classList.remove("open"));
     document.getElementById("closeAdminBtn").addEventListener("click", () => adminBackdrop.classList.remove("open"));
+    document.getElementById("refreshAdminBtn").addEventListener("click", () => loadState());
     document.getElementById("logoutAdminBtn").addEventListener("click", () => {
       isAdminAuthenticated = false;
-      sessionStorage.removeItem("gesher_admin_auth");
+      adminPassword = "";
+      sessionStorage.removeItem("gesher_admin_pass");
       adminBackdrop.classList.remove("open");
+      renderAll();
     });
 
-    document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const pass = document.getElementById("adminPasswordInput").value;
-      if (pass === ADMIN_PASSWORD) {
-        isAdminAuthenticated = true;
-        sessionStorage.setItem("gesher_admin_auth", "true");
-        document.getElementById("adminPasswordInput").value = "";
-        authBackdrop.classList.remove("open");
-        adminBackdrop.classList.add("open");
-      } else {
+      const btn = document.getElementById("loginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "בודק...";
+
+      try {
+        const res = await fetch(API_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "login", password: pass })
+        });
+        const json = await res.json();
+        if (res.ok && json.ok) {
+          adminPassword = pass;
+          isAdminAuthenticated = true;
+          sessionStorage.setItem("gesher_admin_pass", pass);
+          if (json.state) state = { ...state, ...json.state };
+          document.getElementById("adminPasswordInput").value = "";
+          authBackdrop.classList.remove("open");
+          renderAll();
+          adminBackdrop.classList.add("open");
+        } else {
+          authStatusMsg.className = "status-msg error";
+          authStatusMsg.textContent = json.error || "סיסמה שגויה. נסי שוב.";
+        }
+      } catch (err) {
         authStatusMsg.className = "status-msg error";
-        authStatusMsg.textContent = "סיסמה שגויה. נסי שוב.";
+        authStatusMsg.textContent = "שגיאה בחיבור לשרת. ודאי שהאתר פרוס ב-Netlify.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "כניסה";
       }
     });
 
-    // לשוניות בפאנל הניהול
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1137,7 +1149,6 @@
       });
     });
 
-    // חיפוש וסינון
     document.getElementById("searchInput").addEventListener("input", e => { searchQuery = e.target.value; renderAll(); });
     document.getElementById("categorySelect").addEventListener("change", e => { selectedCategory = e.target.value; renderAll(); });
     document.getElementById("countryPills").addEventListener("click", e => {
@@ -1147,37 +1158,65 @@
       renderAll();
     });
 
-    // טופס הרשמת עסק של גולשות
     const form = document.getElementById("businessForm");
     const statusMsg = document.getElementById("statusMsg");
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const formData = new FormData(form);
-      const data = Object.fromEntries(formData.entries());
-      const logoFile = document.getElementById("logoInput").files[0];
-      const logoDataUrl = await resizeImageToDataUrl(logoFile, 120);
+      const submitBtn = document.getElementById("businessSubmitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "שולח פרטים...";
 
-      state.pending.unshift({
-        name: data.business_name,
-        owner: data.owner_name,
-        email: data.email,
-        phone: data.phone,
-        website: data.website || "",
-        logo: logoDataUrl,
-        country: data.country,
-        city: data.city,
-        category: data.category,
-        description: data.description
-      });
-      await saveState();
+      try {
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+        const logoFile = document.getElementById("logoInput").files[0];
+        const logoDataUrl = await resizeImageToDataUrl(logoFile, 120);
 
-      statusMsg.className = "status-msg success";
-      statusMsg.textContent = "מעולה! נרשמת בחינם – נשמור לך מקום ונודיע ברגע שהמאגר ייפתח.";
-      form.reset();
+        const businessPayload = {
+          name: data.business_name,
+          owner: data.owner_name,
+          email: data.email,
+          phone: data.phone,
+          website: data.website || "",
+          logo: logoDataUrl,
+          country: data.country,
+          city: data.city,
+          category: data.category,
+          description: data.description
+        };
+
+        const res = await fetch(API_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(adminPassword ? { "x-admin-password": adminPassword } : {})
+          },
+          body: JSON.stringify({ action: "submit_business", business: businessPayload })
+        });
+        const json = await res.json();
+
+        if (!res.ok || !json.ok) {
+          throw new Error(json.error || "שגיאה בשליחת הטופס");
+        }
+
+        if (json.state) {
+          state = { ...state, ...json.state };
+          renderAll();
+        }
+
+        statusMsg.className = "status-msg success";
+        statusMsg.textContent = "מעולה! הפרטים נשמרו בגיטהאב וממתינים לאישור המנהלת.";
+        form.reset();
+      } catch (err) {
+        statusMsg.className = "status-msg error";
+        statusMsg.textContent = "לא הצלחנו לשמור כרגע: " + err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "הצטרפות עכשיו בחינם וקבלת עדכון בפתיחה";
+      }
     });
 
-    // טופס לוח מודעות קהילתי
     document.getElementById("toggleNoticeFormBtn").addEventListener("click", () => {
       const nf = document.getElementById("noticeForm");
       nf.style.display = nf.style.display === "none" ? "block" : "none";
@@ -1185,20 +1224,44 @@
 
     document.getElementById("noticeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const title = document.getElementById("noticeTitle").value.trim();
-      const contact = document.getElementById("noticeContact").value.trim();
-      const body = document.getElementById("noticeBody").value.trim();
+      const submitBtn = document.getElementById("noticeSubmitBtn");
+      submitBtn.disabled = true;
 
-      state.notices.unshift({ id: Date.now(), title, body, contact, approved: false });
-      await saveState();
+      try {
+        const title = document.getElementById("noticeTitle").value.trim();
+        const contact = document.getElementById("noticeContact").value.trim();
+        const body = document.getElementById("noticeBody").value.trim();
 
-      const nStatus = document.getElementById("noticeStatusMsg");
-      nStatus.className = "status-msg success";
-      nStatus.textContent = "המודעה נשלחה ותפורסם בלוח מיד לאחר אישור מנהלת!";
-      e.target.reset();
+        const res = await fetch(API_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(adminPassword ? { "x-admin-password": adminPassword } : {})
+          },
+          body: JSON.stringify({ action: "submit_notice", notice: { title, body, contact } })
+        });
+        const json = await res.json();
+        if (!res.ok || !json.ok) throw new Error(json.error || "שגיאה בשליחת מודעה");
+
+        if (json.state) {
+          state = { ...state, ...json.state };
+          renderAll();
+        }
+
+        const nStatus = document.getElementById("noticeStatusMsg");
+        nStatus.className = "status-msg success";
+        nStatus.textContent = "המודעה נשלחה ותפורסם בלוח מיד לאחר אישור מנהלת!";
+        e.target.reset();
+      } catch (err) {
+        const nStatus = document.getElementById("noticeStatusMsg");
+        nStatus.className = "status-msg error";
+        nStatus.textContent = "שגיאה: " + err.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
     });
 
-    renderAll();
+    loadState();
   </script>
 </body>
 </html>
